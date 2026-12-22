@@ -8,6 +8,7 @@ Load **Thryve OS**, the shared memory for the business. It lives in the private 
 
 - `00 Start here.md`, Drive file ID `1u1rk0pqi3na27AdJGmkXQBbDGmzGJTmQ`. Read it with the Google Drive connector. On Kelsey's Mac it may already be loaded through `~/.claude/CLAUDE.md`, in which case don't read it again.
 - It lists everything else: client files (`Thryve OS/Clients/`), `Sales and pitches.md` and `Systems.md`. Read those when the task needs them.
+- Before creating or editing ANY Google Doc for Kelsey (ad copy, emails, video scripts, master docs), read `Thryve OS/Doc formatting rules.md` (Drive file ID `1A0h1aeEVMGWd7VZETGrsRWVX6UWLfL-t`) and match it exactly: an empty line between every paragraph, two before each new section, Arial 11, no tables. Check the finished doc against the reference docs it links before saying it's done.
 
 Kelsey shouldn't have to ask for this. Do it quietly at the start of the session, then answer her.
 
