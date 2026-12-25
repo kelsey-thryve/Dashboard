@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Family Trivia</title>
+<style>
+:root{--bg:#f7f3ea;--card:#fff;--ink:#1d2b24;--mut:#66756d;--acc:#1f6f50;--line:#e3ddd0}
+@media(prefers-color-scheme:dark){:root{--bg:#121916;--card:#1b2521;--ink:#eef3ef;--mut:#9fb0a7;--acc:#5cc59a;--line:#2c3a34}}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:28px}p{color:var(--mut);margin:0 0 16px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer}
+button[aria-pressed=true],.go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.card small{color:var(--mut)}.card div{margin:4px 0 10px;font-weight:600}
+.ans{color:var(--acc);font-size:19px}
+.go{width:100%;padding:14px;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Family Trivia</h1>
+<p>Pick a topic, then tap for new questions. Only the quizmaster peeks.</p>
+<div class="row" id="topics"></div>
+<div class="row" id="sizes"></div>
+<button class="go" id="go">New questions</button>
+<p id="note" style="margin-top:12px"></p>
+<div id="list"></div>
+<button id="reset">Start all questions again</button>
+</main>
+<script src="questions.js"></script>
+<script>
+const KEY='familyTriviaSeen';
+let seen=[];try{seen=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}};
+const all=Object.entries(BANK).flatMap(([t,s])=>s.trim().split('\n').map(l=>{const[q,a]=l.split('|');return{t,q,a}}));
+let topic='Surprise mix',size=5;
+const $=id=>document.getElementById(id);
+function chips(el,items,cur,set){el.innerHTML='';items.forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',v===cur());b.onclick=()=>{set(v);draw()};el.append(b)})}
+function draw(){
+ chips($('topics'),['Surprise mix',...Object.keys(BANK)].map(t=>[t,t]),()=>topic,v=>topic=v);
+ chips($('sizes'),[5,10,20].map(n=>[n+' questions',n]),()=>size,v=>size=v);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+$('go').onclick=()=>{
+ const pool=all.filter(x=>topic==='Surprise mix'||x.t===topic);
+ let fresh=pool.filter(x=>!seen.includes(x.q)),note='';
+ if(!fresh.length){seen=seen.filter(q=>!pool.some(x=>x.q===q));fresh=pool;note='You have had every question here, so they are starting over. '}
+ const pick=shuffle(fresh.slice()).slice(0,size);
+ seen.push(...pick.map(x=>x.q));save();
+ $('note').textContent=note+(fresh.length-pick.length)+' unused questions left in '+topic+'.';
+ $('list').innerHTML='';
+ pick.forEach((x,i)=>{
+  const c=document.createElement('div');c.className='card';
+  const s=document.createElement('small');s.textContent=(i+1)+'. '+x.t;
+  const q=document.createElement('div');q.textContent=x.q;
+  const b=document.createElement('button');b.textContent='Show answer';
+  b.onclick=()=>{const a=document.createElement('div');a.className='ans';a.textContent=x.a;b.replaceWith(a)};
+  c.append(s,q,b);$('list').append(c);
+ });
+};
+$('reset').onclick=()=>{seen=[];save();$('list').innerHTML='';$('note').textContent='All questions are fresh again.'};
+draw();
+</script>
+</body>
+</html>
