@@ -80,25 +80,32 @@ function show(){
   b.onclick=reveal;c.append(b);if(x.mark!==undefined)reveal();$('list').append(c);
  });
 }
-// unused questions at the chosen level come first, then the nearest level, then repeats
+// unused questions at the chosen level come first, then the nearest level, then repeats.
+// Kelsey always gets easy ones, repeating an easy one before using a harder one.
+const KELSEY=PLAYERS.indexOf('Kelsey');
 function deal(n){
  const want=+$('diff').value,pool=shuffle(all.filter(x=>topic==='Surprise mix'||x.t===topic));
- const rank=x=>(seen.includes(x.q)?10:0)+(want?Math.abs(x.d-want):0);
- const pick=pool.sort((a,b)=>rank(a)-rank(b)).slice(0,n);
- const other=want?pick.filter(x=>x.d!==want).length:0,again=pick.filter(x=>seen.includes(x.q)).length;
+ const used=x=>seen.includes(x.q)?10:0;
+ const mine=[...pool].sort((a,b)=>((a.d-1)*100+used(a))-((b.d-1)*100+used(b))).slice(0,n);
+ const rank=x=>used(x)+(want?Math.abs(x.d-want):0);
+ const rest=pool.filter(x=>!mine.includes(x)).sort((a,b)=>rank(a)-rank(b)).slice(0,n*3);
+ const other=want?rest.filter(x=>x.d!==want).length:0;
+ const picked=[...mine,...rest],again=picked.filter(x=>seen.includes(x.q)).length;
  let note='';
- if(other)note+=other+' of these are not '+LEVELS[want].toLowerCase()+' because there are not enough new ones. ';
+ if(other)note+=other+' of the other players\' questions are not '+LEVELS[want].toLowerCase()+' because there are not enough new ones. ';
  if(again)note+=again+' have been asked before.';
- seen=[...seen.filter(q=>!pick.some(x=>x.q===q)),...pick.map(x=>x.q)];store(KEY,seen);
- // each group of four shares a level, so everyone gets a similar mix
- pick.sort((a,b)=>a.d-b.d);
- const groups=[];while(pick.length)groups.push(shuffle(pick.splice(0,4)));
- return{round:groups.flat().map(x=>({...x})),note};
+ seen=[...seen.filter(q=>!picked.some(x=>x.q===q)),...picked.map(x=>x.q)];store(KEY,seen);
+ // each group of three shares a level, so the other players get a similar mix
+ rest.sort((a,b)=>a.d-b.d);
+ const groups=[];while(rest.length)groups.push(shuffle(rest.splice(0,3)));
+ shuffle(mine);
+ const round=groups.flatMap((g,i)=>{g.splice(KELSEY,0,mine[i]);return g});
+ return{round:round.map(x=>({...x})),note};
 }
 $('go').onclick=()=>{
  if(!armed&&game.round.some(x=>x.mark===undefined)){armed=true;$('go').textContent='Unmarked questions left. Tap again to replace';return}
  game.banked=game.banked.map((v,p)=>v+roundScore(p));
- Object.assign(game,deal(4*PER));store(GAME,game);disarm();show();board();
+ Object.assign(game,deal(PER));store(GAME,game);disarm();show();board();
 };
 $('diff').oninput=()=>{$('level').textContent=LEVELS[$('diff').value]};$('diff').oninput();
 let zeroArmed=false;
