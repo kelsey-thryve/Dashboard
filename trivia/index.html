@@ -88,7 +88,8 @@ function deal(n){
  const used=x=>seen.includes(x.q)?10:0;
  const mine=[...pool].sort((a,b)=>((a.d-1)*100+used(a))-((b.d-1)*100+used(b))).slice(0,n);
  const rank=x=>used(x)+(want?Math.abs(x.d-want):0);
- const rest=pool.filter(x=>!mine.includes(x)).sort((a,b)=>rank(a)-rank(b)).slice(0,n*3);
+ // reshuffle, or the easy ones taken above would leave the others short of easy
+ const rest=shuffle(pool.filter(x=>!mine.includes(x))).sort((a,b)=>rank(a)-rank(b)).slice(0,n*3);
  const other=want?rest.filter(x=>x.d!==want).length:0;
  const picked=[...mine,...rest],again=picked.filter(x=>seen.includes(x.q)).length;
  let note='';
