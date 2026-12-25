@@ -20,7 +20,7 @@ button[aria-pressed=true],.go{background:var(--acc);border-color:var(--acc);colo
 .ans{color:var(--acc);font-size:19px}
 .diff{display:block;margin:4px 0 12px}.diff input{display:block;width:100%;margin:10px 0 2px;accent-color:var(--acc)}
 .diff span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.diff i{font-style:normal}
-#board{margin:0 0 10px;padding-left:22px}#board li{padding:3px 0}#board b{float:right}
+#board{margin:0 0 10px;padding-left:22px}#board li{padding:5px 0}#board .marks{margin-top:4px}#board button{padding:2px 16px}#board button:disabled{opacity:.35}#board b{float:right}
 .marks{display:flex;gap:8px;margin-top:10px}.card .who{font-size:19px;color:var(--acc);margin:0}
 .go{width:100%;padding:14px;margin-top:4px}
 </style>
@@ -58,9 +58,11 @@ function topics(){
 const roundScore=p=>game.round.filter((x,i)=>i%4===p&&x.mark===true).length;
 function board(){
  $('board').innerHTML='';
- PLAYERS.map((name,p)=>({name,now:roundScore(p),total:game.banked[p]+roundScore(p)}))
-  .sort((a,b)=>b.total-a.total)
-  .forEach(x=>{const li=el('li',x.name);li.append(el('b',x.total+(x.total===1?' point':' points')+' ('+x.now+' this round)'));$('board').append(li)});
+ PLAYERS.map((name,p)=>({name,p,now:roundScore(p),total:game.banked[p]+roundScore(p)}))
+  .forEach(x=>{const li=el('li',x.name);li.append(el('b',x.total+(x.total===1?' point':' points')+' ('+x.now+' this round)'));
+   const adj=el('div','','marks');
+   [['−1',-1],['+1',1]].forEach(([label,v])=>{const k=el('button',label);k.setAttribute('aria-label',label+' for '+x.name);k.disabled=x.total+v<0;k.onclick=()=>{game.banked[x.p]+=v;store(GAME,game);board()};adj.append(k)});
+   li.append(adj);$('board').append(li)});
 }
 function disarm(){armed=false;$('go').textContent='New round (40 questions)'}
 function show(){
