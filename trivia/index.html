@@ -18,6 +18,8 @@ button[aria-pressed=true],.go{background:var(--acc);border-color:var(--acc);colo
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
 .card small{color:var(--mut)}.card div{margin:4px 0 10px;font-weight:600}
 .ans{color:var(--acc);font-size:19px}
+.diff{display:block;margin:4px 0 12px}.diff input{display:block;width:100%;margin:10px 0 2px;accent-color:var(--acc)}
+.diff span{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.diff i{font-style:normal}
 .go{width:100%;padding:14px;margin-top:4px}
 </style>
 </head>
@@ -27,6 +29,7 @@ button[aria-pressed=true],.go{background:var(--acc);border-color:var(--acc);colo
 <p>Pick a topic, then tap for new questions. Only the quizmaster peeks.</p>
 <div class="row" id="topics"></div>
 <div class="row" id="sizes"></div>
+<label class="diff">Difficulty: <b id="level">Any</b><input type="range" id="diff" min="0" max="3" step="1" value="0" aria-label="Difficulty"><span><i>Any</i><i>Easy</i><i>Medium</i><i>Hard</i></span></label>
 <button class="go" id="go">New questions</button>
 <p id="note" style="margin-top:12px"></p>
 <div id="list"></div>
@@ -37,9 +40,12 @@ button[aria-pressed=true],.go{background:var(--acc);border-color:var(--acc);colo
 const KEY='familyTriviaSeen';
 let seen=[];try{seen=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}};
-const all=Object.entries(BANK).flatMap(([t,s])=>s.trim().split('\n').map(l=>{const[q,a]=l.split('|');return{t,q,a}}));
+const all=Object.entries(BANK).flatMap(([t,s])=>s.trim().split('\n').map(l=>{const[q,a,d]=l.split('|');return{t,q,a,d:+d}}));
 let topic='Surprise mix',size=5;
 const $=id=>document.getElementById(id);
+const LEVELS=['Any','Easy','Medium','Hard'];
+$('diff').oninput=()=>{$('level').textContent=LEVELS[$('diff').value]};
+$('diff').oninput();
 function chips(el,items,cur,set){el.innerHTML='';items.forEach(([label,v])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',v===cur());b.onclick=()=>{set(v);draw()};el.append(b)})}
 function draw(){
  chips($('topics'),['Surprise mix',...Object.keys(BANK)].map(t=>[t,t]),()=>topic,v=>topic=v);
@@ -47,16 +53,17 @@ function draw(){
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 $('go').onclick=()=>{
- const pool=all.filter(x=>topic==='Surprise mix'||x.t===topic);
+ const d=+$('diff').value;
+ const pool=all.filter(x=>(topic==='Surprise mix'||x.t===topic)&&(!d||x.d===d));
  let fresh=pool.filter(x=>!seen.includes(x.q)),note='';
  if(!fresh.length){seen=seen.filter(q=>!pool.some(x=>x.q===q));fresh=pool;note='You have had every question here, so they are starting over. '}
  const pick=shuffle(fresh.slice()).slice(0,size);
  seen.push(...pick.map(x=>x.q));save();
- $('note').textContent=note+(fresh.length-pick.length)+' unused questions left in '+topic+'.';
+ $('note').textContent=note+(fresh.length-pick.length)+' unused '+(d?LEVELS[d].toLowerCase()+' ':'')+'questions left in '+topic+'.';
  $('list').innerHTML='';
  pick.forEach((x,i)=>{
   const c=document.createElement('div');c.className='card';
-  const s=document.createElement('small');s.textContent=(i+1)+'. '+x.t;
+  const s=document.createElement('small');s.textContent=(i+1)+'. '+x.t+' · '+LEVELS[x.d];
   const q=document.createElement('div');q.textContent=x.q;
   const b=document.createElement('button');b.textContent='Show answer';
   b.onclick=()=>{const a=document.createElement('div');a.className='ans';a.textContent=x.a;b.replaceWith(a)};
