@@ -37,7 +37,7 @@ button[aria-pressed=true],.go{background:var(--acc);border-color:var(--acc);colo
 <div id="list"></div>
 <button id="reset">Start all questions again</button>
 </main>
-<script src="questions.js"></script>
+<script src="questions.js?v=3"></script>
 <script>
 const KEY='familyTriviaSeen',GAME='familyTriviaGame';
 const PLAYERS=['Yvonne','Wesley','Kelsey','Julian'],PER=10,LEVELS=['Any','Easy','Medium','Hard'];
@@ -46,6 +46,8 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let seen=load(KEY,[]),game=load(GAME,{banked:[0,0,0,0],round:[],note:''});
 const all=Object.entries(BANK).flatMap(([t,s])=>s.trim().split('\n').map(l=>{const[q,a,d]=l.split('|');return{t,q,a,d:+d}}));
 let topic='Surprise mix',armed=false;
+// a saved round from an older question set: keep its points, then clear it
+if(game.round.some(x=>!all.some(y=>y.q===x.q))){game.banked=game.banked.map((v,p)=>v+game.round.filter((x,i)=>i%4===p&&x.mark===true).length);game.round=[];game.note='New questions are loaded. Your scores are saved.';store(GAME,game)}
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
